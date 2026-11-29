@@ -134,7 +134,7 @@ void cDvdPlayerControl::HideOwnOsd() {
         SetNeedsFastResponse(false);
         visible = modeOnly = false;
         lastPlay = lastForward = false;
-        lastSpeed = -1;
+        lastSpeed = -2;
     }
     // A search shows its input in the display just closed.
     inputActive = InputProcessType::None;
@@ -164,7 +164,8 @@ auto cDvdPlayerControl::OsdTaken(const void *me) -> bool {
 auto cDvdPlayerControl::OsdVisible(const void *me) -> bool { return visible || OsdTaken(me); }
 
 void cDvdPlayerControl::ShowMode() {
-    if (Setup.ShowReplayMode && inputActive == InputProcessType::None) {
+    // In the open display always, on its own only with "Show replay mode".
+    if ((visible || Setup.ShowReplayMode) && inputActive == InputProcessType::None) {
         bool Playing = false;
         bool Forwards = false;
         int Speed = 0;

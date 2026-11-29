@@ -43,7 +43,7 @@ class cDvdPlayerControl : public cControl {
     std::atomic<const void *> osdTaker{nullptr}; // the player thread takes the OSD for the SPU
     int lastCurrent{-1};
     int lastTotal{-1};
-    int lastSpeed{-1};
+    int lastSpeed{-2}; // an invalid value, so the first mode always shows
     int timeSearchPos{0};
     int timeSearchTime{0};
     int titleSearchNumber{0};
