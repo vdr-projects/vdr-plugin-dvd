@@ -686,6 +686,29 @@ auto cDvdPlayer::LoadResume(int &title, int &chapter, int64_t &second) -> bool {
     return true;
 }
 
+namespace {
+
+// The plugin's setup for libdvdnav: after the disc is opened, and again after
+// dvdnav_reset(), which sets the languages back to English and the region
+// to 1.
+void ApplySetup(dvdnav_t *nav) {
+    dvdnav_set_readahead_flag(nav, DVDSetup.ReadAHead);
+    if (DVDSetup.PlayerRCE != 0) {
+        dvdnav_set_region_mask(nav, 1 << (DVDSetup.PlayerRCE - 1));
+    } else {
+        dvdnav_set_region_mask(nav, 0xffff);
+    }
+    // NOLINTBEGIN(cppcoreguidelines-pro-type-const-cast) -- C-API: libdvdnav takes char *, it only reads the codes
+    dvdnav_menu_language_select(nav, const_cast<char *>(LanguageCode(DVDSetup.MenuLanguage)));
+    dvdnav_audio_language_select(nav, const_cast<char *>(LanguageCode(DVDSetup.AudioLanguage)));
+    dvdnav_spu_language_select(nav, const_cast<char *>(LanguageCode(DVDSetup.SpuLanguage)));
+    // NOLINTEND(cppcoreguidelines-pro-type-const-cast)
+    DEBUGDVD("Default-Langs: menu=%s, audio=%s, spu=%s\n", LanguageCode(DVDSetup.MenuLanguage),
+             LanguageCode(DVDSetup.AudioLanguage), LanguageCode(DVDSetup.SpuLanguage));
+}
+
+} // namespace
+
 // NOLINTNEXTLINE(readability-function-cognitive-complexity) -- the player loop, one switch over libdvdnav's events
 void cDvdPlayer::Action() {
     playerThreadId = cThread::ThreadId();
@@ -713,19 +736,7 @@ void cDvdPlayer::Action() {
         LOCK_THREAD;
         nav = opened;
     }
-    dvdnav_set_readahead_flag(nav, DVDSetup.ReadAHead);
-    if (DVDSetup.PlayerRCE != 0) {
-        dvdnav_set_region_mask(nav, 1 << (DVDSetup.PlayerRCE - 1));
-    } else {
-        dvdnav_set_region_mask(nav, 0xffff);
-    }
-    // NOLINTBEGIN(cppcoreguidelines-pro-type-const-cast) -- C-API: libdvdnav takes char *, it only reads the codes
-    dvdnav_menu_language_select(nav, const_cast<char *>(LanguageCode(DVDSetup.MenuLanguage)));
-    dvdnav_audio_language_select(nav, const_cast<char *>(LanguageCode(DVDSetup.AudioLanguage)));
-    dvdnav_spu_language_select(nav, const_cast<char *>(LanguageCode(DVDSetup.SpuLanguage)));
-    // NOLINTEND(cppcoreguidelines-pro-type-const-cast)
-    DEBUGDVD("Default-Langs: menu=%s, audio=%s, spu=%s\n", LanguageCode(DVDSetup.MenuLanguage),
-             LanguageCode(DVDSetup.AudioLanguage), LanguageCode(DVDSetup.SpuLanguage));
+    ApplySetup(nav);
     if (IsAttached()) {
         LOCK_THREAD; // HideSPU() and DrawSPU() use it from the control's thread
         SPUdecoder = cDevice::PrimaryDevice()->GetSpuDecoder();
@@ -1078,6 +1089,7 @@ void cDvdPlayer::Action() {
                 running = false;
             } else {
                 dvdnav_reset(nav);
+                ApplySetup(nav);
             }
             continue;
         }
