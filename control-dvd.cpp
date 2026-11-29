@@ -136,6 +136,9 @@ void cDvdPlayerControl::HideOwnOsd() {
         lastPlay = lastForward = false;
         lastSpeed = -1;
     }
+    // A search shows its input in the display just closed.
+    inputActive = InputProcessType::None;
+    timeoutShow = 0;
 }
 
 auto cDvdPlayerControl::TakeOsd(const void *owner) -> bool {
