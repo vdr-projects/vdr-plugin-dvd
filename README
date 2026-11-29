@@ -132,8 +132,8 @@ Display subtitles            show subtitles a disc switches on by itself
                              (default: no); subtitles chosen with key 2,
                              VDR's subtitle menu or the disc's menu are
                              always shown
-Hide Mainmenu Entry          hide "DVD" in VDR's main menu
-ReadAHead                    libdvdnav's read-ahead cache (default: no)
+Hide main menu entry         hide "DVD" in VDR's main menu
+Read-ahead cache             use libdvdnav's read-ahead cache (default: no)
 
 
 Resume

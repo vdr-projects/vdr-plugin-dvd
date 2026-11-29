@@ -73,8 +73,8 @@ cMenuSetupDVD::cMenuSetupDVD() : data(DVDSetup) {
                               ISO639code.data()));
     Add(new cMenuEditIntItem(tr("Setup.DVD$Player region code"), &data.PlayerRCE, 0, 8));
     Add(new cMenuEditBoolItem(tr("Setup.DVD$Display subtitles"), &data.ShowSubtitles));
-    Add(new cMenuEditBoolItem(tr("Setup.DVD$Hide Mainmenu Entry"), &data.HideMainMenu));
-    Add(new cMenuEditBoolItem(tr("Setup.DVD$ReadAHead"), &data.ReadAHead));
+    Add(new cMenuEditBoolItem(tr("Setup.DVD$Hide main menu entry"), &data.HideMainMenu));
+    Add(new cMenuEditBoolItem(tr("Setup.DVD$Read-ahead cache"), &data.ReadAHead));
 }
 
 void cMenuSetupDVD::Store() {

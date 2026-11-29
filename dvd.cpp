@@ -38,7 +38,7 @@ static const char *VERSION = "1.0.0 RC5";
 
 namespace {
 
-const char *const DESCRIPTION = trNOOP("Plugin.DVD$turn VDR into an (almost) full featured DVD player");
+const char *const DESCRIPTION = trNOOP("Plugin.DVD$turn VDR into an (almost) full-featured DVD player");
 const char *const MAINMENUENTRY = trNOOP("Plugin.DVD$DVD");
 
 } // namespace
