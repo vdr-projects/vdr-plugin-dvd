@@ -484,6 +484,18 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
         return osEnd;
     }
 
+    if (Key == kPlayPause) { // one key for both, as in VDR's replay
+        bool Playing = false;
+        bool Forwards = false;
+        int Speed = 0;
+        GetReplayMode(Playing, Forwards, Speed);
+        if (Speed >= 0) {
+            Key = Playing ? kPlay : kPause;
+        } else {
+            Key = Playing ? kPause : kPlay;
+        }
+    }
+
     UpdateShow();
 
     const bool DisplayedFrames = displayFrames;

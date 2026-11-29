@@ -69,6 +69,7 @@ Keys during playback
 
 Play, Up          play
 Pause, Down       pause
+Play/Pause        play if paused or in fast forward/rewind, else pause
 FastFwd, Right    fast forward, slow motion forward while paused
 FastRew, Left     fast rewind, slow motion backward while paused
                   (speeds as in VDR's own replay, see "Multi speed mode")
