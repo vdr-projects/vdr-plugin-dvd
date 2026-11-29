@@ -116,7 +116,7 @@ void cIframeAssembler::Put(const unsigned char *Data, int Length) {
         memcpy(buf.data() + head, Data, static_cast<size_t>(Length));
         head += Length;
     } else {
-        esyslog("ERROR: dvd-plugin iframeassembler full %d", head + Length);
+        esyslog("ERROR: dvd-plugin: I-frame assembler full, %d bytes", head + Length);
     }
 }
 
@@ -449,7 +449,7 @@ auto cDvdPlayer::WaitDeviceDrained() -> bool {
             stc = now;
             stcMoved.Set();
         } else if (stcMoved.Elapsed() > DRAINSTALLMS) {
-            dsyslog("dvd-plugin: device not drained, its picture stands still");
+            dsyslog("dvd-plugin: device not drained, its clock stands still");
             break;
         }
         Unlock();
@@ -731,8 +731,7 @@ void cDvdPlayer::Action() {
     if (dvdnav_open(&opened, cDVD::DeviceName()) != DVDNAV_STATUS_OK) {
 #endif
         Skins.QueueMessage(mtError, tr("Error.DVD$Error opening DVD!"));
-        esyslog("ERROR: dvd-plugin cannot open dvdnav device %s -> input thread ended (pid=%d) !", cDVD::DeviceName(),
-                getpid());
+        esyslog("ERROR: dvd-plugin: can't open %s, replay ends", cDVD::DeviceName());
         active = running = false;
         return;
     }
@@ -802,9 +801,9 @@ void cDvdPlayer::Action() {
             // fraction of the normal rate, and after a jump or a trick mode
             // it may not take any while it plays out what it holds.
             if (playMode == ePlayMode::Play && ++PollTimeouts == POLLTIMEOUTS_BEFORE_DEVICECLEAR) {
-                dsyslog("dvd-plugin: clearing device because of consecutive poll timeouts %d",
+                dsyslog("dvd-plugin: clearing the device after %d consecutive poll timeouts",
                         POLLTIMEOUTS_BEFORE_DEVICECLEAR);
-                DEBUG_CONTROL("clearing device because of consecutive poll timeouts %d\n",
+                DEBUG_CONTROL("clearing the device after %d consecutive poll timeouts\n",
                               POLLTIMEOUTS_BEFORE_DEVICECLEAR);
                 {
                     LOCK_THREAD;
@@ -870,8 +869,8 @@ void cDvdPlayer::Action() {
 
             if (res < 0) {
                 if (errno != EAGAIN && errno != EINTR) {
-                    esyslog("ERROR: dvd-plugin PlayVideo, %s (workaround activ)", strerror(errno));
-                    DEBUG_CONTROL("PlayVideo, %s (workaround activ)\n", strerror(errno));
+                    esyslog("ERROR: dvd-plugin: PlayVideo: %s, resetting the device", strerror(errno));
+                    DEBUG_CONTROL("PlayVideo: %s, resetting the device\n", strerror(errno));
                 }
                 DEBUG_CONTROL("PLAYED zero -> Clear/Play\n");
                 DeviceReset();
@@ -929,7 +928,7 @@ void cDvdPlayer::Action() {
                     const bool written =
                         fwrite(iframe, 1, static_cast<size_t>(iframeSize), file) == static_cast<size_t>(iframeSize);
                     if (fclose(file) != 0 || !written) {
-                        esyslog("ERROR: dvd-plugin can't write %s", *ifname);
+                        esyslog("ERROR: dvd-plugin: can't write %s", *ifname);
                     }
                 }
 #endif
@@ -989,7 +988,7 @@ void cDvdPlayer::Action() {
                 pos = static_cast<uint32_t>((pgcPosTicks + pgcPosTicksIncr) / pgcTicksPerBlock);
 
                 if (dvdnav_sector_search(nav, pos, SEEK_SET) != DVDNAV_STATUS_OK) {
-                    esyslog("ERROR: dvd-plugin dvd error dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
+                    esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
                 }
             }
             cntVidBlocksPlayed = 0;
@@ -1036,7 +1035,7 @@ void cDvdPlayer::Action() {
                               static_cast<long>(pos), static_cast<long>(posdiff),
                               static_cast<long>(forcedBlockPosition), slomoloop);
                 if (dvdnav_sector_search(nav, forcedBlockPosition, SEEK_SET) != DVDNAV_STATUS_OK) {
-                    esyslog("ERROR: dvd-plugin dvd error dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
+                    esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
                 }
             } else {
                 DEBUG_CONTROL("dvd %d %4.4u bwd get block: %4.4ldb d%4.4ldb, slo=%d\n", playDir == ePlayDir::Backward,
@@ -1062,7 +1061,7 @@ void cDvdPlayer::Action() {
                 pgcTicksPerBlock > 0) {
                 pgcPosTicks -= 90000L * 10L;
                 if (dvdnav_sector_search(nav, pgcPosTicks / pgcTicksPerBlock, SEEK_SET) != DVDNAV_STATUS_OK) {
-                    esyslog("ERROR: dvd-plugin dvd error dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
+                    esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
                 }
             }
         }
@@ -1082,14 +1081,14 @@ void cDvdPlayer::Action() {
             break;
         }
         if (navStatus != DVDNAV_STATUS_OK) {
-            esyslog("ERROR: dvd-plugin %s", dvdnav_err_to_string(nav));
+            esyslog("ERROR: dvd-plugin: %s", dvdnav_err_to_string(nav));
             if (ReadErrors++ == 0) {
                 Skins.QueueMessage(mtError, tr("Error.DVD$Error fetching data from DVD!"));
             }
             // The reset starts over at the beginning of the disc. If even
             // that can't be read (the disc has been taken out), stop.
             if (ReadErrors >= MAXREADERRORS) {
-                esyslog("ERROR: dvd-plugin giving up after %d consecutive read errors", ReadErrors);
+                esyslog("ERROR: dvd-plugin: giving up after %d consecutive read errors", ReadErrors);
                 running = false;
             } else {
                 dvdnav_reset(nav);
@@ -1409,13 +1408,13 @@ void cDvdPlayer::NavLog(void *Player, dvdnav_logger_level_t Level, const char *F
     }
     switch (Level) {
         case DVDNAV_LOGGER_LEVEL_ERROR:
-            esyslog("ERROR: dvd-plugin libdvdnav: %s", msg);
+            esyslog("ERROR: dvd-plugin: libdvdnav: %s", msg);
             break;
         case DVDNAV_LOGGER_LEVEL_WARN:
-            isyslog("dvd-plugin libdvdnav: %s", msg);
+            isyslog("dvd-plugin: libdvdnav: %s", msg);
             break;
         case DVDNAV_LOGGER_LEVEL_INFO:
-            dsyslog("dvd-plugin libdvdnav: %s", msg);
+            dsyslog("dvd-plugin: libdvdnav: %s", msg);
             break;
         default:
             break;
@@ -1705,7 +1704,7 @@ auto cDvdPlayer::playPacket(unsigned char *&cache_buf, bool trickMode, bool noAu
     // search for a start code further in parsed the rest of the block from
     // there as if it were all of it, that many bytes past its end.
     if (!cPStream::packetStart(sector) || cPStream::packetType(sector) != 0xBA) {
-        esyslog("ERROR: dvd-plugin got unexpected packet: %x %x %x %x", sector[0], sector[1], sector[2], sector[3]);
+        esyslog("ERROR: dvd-plugin: no pack header: %02x %02x %02x %02x", sector[0], sector[1], sector[2], sector[3]);
         return playedPacket;
     }
 
@@ -2012,8 +2011,8 @@ auto cDvdPlayer::playPacket(unsigned char *&cache_buf, bool trickMode, bool noAu
         case PROG_STREAM_MAP:
         default: {
             lastFrameType = 0xff;
-            esyslog("ERROR: dvd-plugin don't know what to do - packetType: %x", cPStream::packetType(sector));
-            DEBUGDVD("don't know what to do - packetType: %x", cPStream::packetType(sector));
+            esyslog("ERROR: dvd-plugin: unexpected packet type %x", cPStream::packetType(sector));
+            DEBUGDVD("unexpected packet type %x\n", cPStream::packetType(sector));
             return playedPacket;
         }
     }
@@ -2296,7 +2295,7 @@ void cDvdPlayer::PlayFromBlock(int64_t Block) {
     DEBUG_NAV("DVD NAV SPU clear & empty %s:%d\n", __FILE__, __LINE__);
     Empty();
     if (dvdnav_sector_search(nav, max(Block, int64_t{0}), SEEK_SET) != DVDNAV_STATUS_OK) {
-        esyslog("ERROR: dvd-plugin dvd error dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
+        esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
     }
     Play();
 }
@@ -2844,7 +2843,7 @@ auto cDvdPlayer::ReplayFromPicture() -> bool {
             const uint32_t block = vobu.block;
             Empty();
             if (dvdnav_sector_search(nav, block, SEEK_SET) != DVDNAV_STATUS_OK) {
-                esyslog("ERROR: dvd-plugin dvd error dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
+                esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
                 return false;
             }
             return true;

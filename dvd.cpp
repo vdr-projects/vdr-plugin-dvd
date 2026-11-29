@@ -64,14 +64,14 @@ auto cPluginDvd::ProcessArgs(int argc, char **argv) -> bool {
     int opt = 0;
     while ((opt = getopt_long(argc, argv, "C:", long_options.data(), nullptr)) != -1) {
         if (opt != 'C') {
-            esyslog("ERROR: dvd-plugin unknown command line option, see stderr");
+            esyslog("ERROR: dvd-plugin: unknown command line option, see stderr");
             return false;
         }
         cDVD::SetDeviceName(optarg);
         // A USB drive may be plugged in later, and returning false here
         // would keep VDR from starting at all.
         if (!cDVD::DriveExists()) {
-            isyslog("dvd: DVD drive %s not found (yet)", optarg);
+            isyslog("dvd-plugin: DVD drive %s not found (yet)", optarg);
         }
     }
     return true;
