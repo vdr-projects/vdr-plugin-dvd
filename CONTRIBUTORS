@@ -3,73 +3,94 @@ Thanks to:
 Major
 ======
 
-* FIXME: add all contributors ..
+Andreas Schultz
+	- original author
 
-Marco Schluessler
-	- cvs team
+Marco Schlüssler
+	- CVS team
 
 Miko Wohlgemuth
-	- cvs team
+	- CVS team
 
-Sven Goethel
-	- cvs team
-	- successor dev.
+Sven Göthel
+	- CVS team
+	- successor developer
 
-Andreas Schultz 		
-	- Original Author
+Stefan Hofmann
+	- the Makefile for VDR's new build environment
+	- maintaining the plugin at vdr-projects
+
+Dirk Nehring
+	- modernization for 1.0.0: VDR 2.6.6 and newer, libdvdnav, fixes,
+	  translations
 
 Minor
 ======
 
-Martin Hammerschmid 
+Martin Hammerschmid
 	- lcdproc hint
 
 Sascha Volkenandt
 	- for the HideMainMenu patch
 
 André Weidemann
-        - for the vaspect patch
+	- for the vaspect patch
 
 Angelo Lambiasi
-        - buffer overflow in A52Decoder
+	- buffer overflow in A52Decoder
 
 Rolf Ahrenberg
-	- for the finnish translation
+	- for the Finnish translation
 
 Stefan Lucke
-	- for fix segfault
+	- for a segfault fix
 
 Vyacheslav Dikonov
-        - for the russian translation
+	- for the Russian translation
 
 Jaroslaw Swierczynski
-        - for the polish translation
+	- for the Polish translation (until 0.3.9)
 
 Mogens Elneff
-        - for the Danish translation
+	- for the Danish translation (until 0.3.9)
 
 Jesus Bravo Alvarez
-        - for updating the Spanish OSD texts
+	- for updating the Spanish OSD texts
 
 Maarten Wisse
-        - for updating the Dutch OSD texts
+	- for updating the Dutch OSD texts
 
 Arthur Konovalov
-        - for the Estonian translation
+	- for the Estonian translation (until 0.3.9)
 
 Vladimír Bárta
-        - for the Czech translation
+	- for the Czech translation (until 0.3.9)
 
 Dimitrios Dimitrakos
-        - for the Greek translation
+	- for the Greek translation (until 0.3.9)
 
 Matjaz Thaler
-        - for the Slovenian translation
+	- for the Slovenian translation (until 0.3.9)
 
 Oktay Yolgeçen
-        - for the Turkish translation
+	- for the Turkish translation (until 0.3.9)
 
 Ioannis Petroglou
-        - for fix possible segfault's
+	- for fixes of possible segfaults
+
+Joachim Wilke
+	- for the lcdproc workaround
+
+Ville Skyttä
+	- for the Finnish translation and an i18n fix
+
+Andreas Regel
+	- for setting the size of the subpicture decoder
+
+Zabrimus
+	- for fixing compiler warnings
+
+TomJoad
+	- for fixing the refactoring for API 14
 
 ... and all the many testers and test case contributors.

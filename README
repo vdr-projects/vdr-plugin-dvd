@@ -126,8 +126,8 @@ Setup
 Preferred menu language      the languages the disc should choose for
 Preferred audio language     its menus, audio and subtitles, if it has
 Preferred subtitle language  them (default: en)
-Player region code           region 1-8 reported to the disc, 0 keeps
-                             libdvdnav's default (default: 2)
+Player region code           region 1-8 reported to the disc, 0 for all
+                             regions (default: 2)
 Display subtitles            show subtitles a disc switches on by itself
                              (default: no); subtitles chosen with key 2,
                              VDR's subtitle menu or the disc's menu are
