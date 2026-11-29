@@ -2623,9 +2623,13 @@ void cDvdPlayer::clearSeenAudioTrack() {
     SetCurrentNavAudioTrackUsrLocked(false);
     // This rebuilds the track list on a title or cell change, so VDR must drop
     // the old tracks here even though SetKeepTracks(true) otherwise keeps them.
-    cDevice::PrimaryDevice()->SetKeepTracks(false);
-    DeviceClrAvailableTracks();
-    cDevice::PrimaryDevice()->SetKeepTracks(true);
+    // Not before Activate(true): if VDR can't attach the player, the tracks of
+    // live TV must not stay kept.
+    if (IsAttached()) {
+        cDevice::PrimaryDevice()->SetKeepTracks(false);
+        DeviceClrAvailableTracks();
+        cDevice::PrimaryDevice()->SetKeepTracks(true);
+    }
     currentAudioTrack = ttNone; // VDR's clear resets it
     announcedLanguageCode.fill(-1);
 }
