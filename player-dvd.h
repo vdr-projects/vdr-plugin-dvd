@@ -164,8 +164,8 @@ class cDvdPlayer : public cPlayer, cThread {
     ePlayDir playDir{ePlayDir::Forward};
     int trickSpeed;
 
-    static constexpr const char *dummy_title = "DVD Title";
-    static constexpr const char *dummy_n_a = "n.a.";
+    // In the title line for what isn't known (yet) or isn't there, in every language.
+    static constexpr const char *unknown = "-";
     void SetTitleString();
     void SetTitleInfoString();
     void SetAspectString();
@@ -178,11 +178,11 @@ class cDvdPlayer : public cPlayer, cThread {
     uint32_t infoCurrentBlock{0};
     uint32_t infoTotalBlock{0};
     int64_t infoPgcLength{0};
-    cString title_str{dummy_title};
-    cString titleinfo_str{dummy_title};
-    cString aspect_str{dummy_n_a};
-    cString infoAudio{dummy_n_a};
-    cString infoSubtitle{dummy_n_a};
+    cString title_str{unknown};
+    cString titleinfo_str{unknown};
+    cString aspect_str{unknown};
+    cString infoAudio{unknown};
+    cString infoSubtitle{unknown};
     std::atomic<bool> menuButtons{false}; // IsInMenuDomain()
     void ReplaceInfoString(cString &Str, const char *New);
     void UpdateTrackInfo();

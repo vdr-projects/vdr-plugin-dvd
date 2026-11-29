@@ -3023,13 +3023,13 @@ void cDvdPlayer::SetTitleString() {
     if (DVDActiveAndRunning() && dvdnav_get_title_string(nav, &title_holder) == DVDNAV_STATUS_OK) {
         ReplaceInfoString(title_str, title_holder);
     } else {
-        ReplaceInfoString(title_str, dummy_title);
+        ReplaceInfoString(title_str, unknown);
     }
 }
 
 void cDvdPlayer::SetTitleInfoString() {
     if (!DVDActiveAndRunning()) {
-        ReplaceInfoString(titleinfo_str, dummy_title);
+        ReplaceInfoString(titleinfo_str, unknown);
         return;
     }
 
@@ -3062,8 +3062,8 @@ void cDvdPlayer::SetTitleInfoString() {
 }
 
 void cDvdPlayer::UpdateTrackInfo() {
-    cString audio = dummy_n_a;
-    cString subtitle = dummy_n_a; // no subtitles, or only the "no subtitles" entry
+    cString audio = unknown;
+    cString subtitle = unknown; // no subtitles, or only the "no subtitles" entry
 
     if (DVDActiveAndRunning()) {
         const char *audioTypeDescr = nullptr;
@@ -3081,7 +3081,7 @@ void cDvdPlayer::UpdateTrackInfo() {
                 audioTypeDescr = "mp2";
                 break;
             default:
-                audioTypeDescr = "non";
+                audioTypeDescr = unknown;
                 break;
         }
 
@@ -3104,7 +3104,7 @@ void cDvdPlayer::UpdateTrackInfo() {
             subtitle = cString::sprintf("%s %d/%d", known ? subtitleLanguage.data() : "",
                                         SearchSubpStream(shownSubpStream), GetSubtitleStreamNumbers() - 1);
         } else if (GetSubtitleStreamNumbers() > 1) {
-            subtitle = known ? subtitleLanguage.data() : dummy_n_a;
+            subtitle = known ? subtitleLanguage.data() : unknown;
         }
     }
 
@@ -3114,7 +3114,7 @@ void cDvdPlayer::UpdateTrackInfo() {
 }
 
 void cDvdPlayer::SetAspectString() {
-    const char *aspect = dummy_n_a;
+    const char *aspect = unknown;
 
     if (DVDActiveAndRunning()) {
         switch (dvdnav_get_video_aspect(nav)) {
