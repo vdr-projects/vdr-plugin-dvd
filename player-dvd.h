@@ -341,8 +341,8 @@ class cDvdPlayer : public cPlayer, cThread {
     void NextPart();
     void PreviousPart();
 
-    auto GetCurrentNavSubpStream() const -> int;
-    void NextSubpStream();
+    // Selects the subtitle stream after the current one and returns it, -1 for none.
+    auto NextSubpStream() -> int;
 
     void SetCurrentNavAudioTrackUsrLocked(bool lock);
     auto GetCurrentNavAudioTrackIdx() const -> int;

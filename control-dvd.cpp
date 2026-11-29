@@ -634,8 +634,7 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
                         state = osEnd;
                         break;
                     case k2:
-                        player->NextSubpStream();
-                        if (player->GetCurrentNavSubpStream() == -1) {
+                        if (player->NextSubpStream() == -1) {
                             Hide();
                             Show();
                         }

@@ -2569,8 +2569,6 @@ void cDvdPlayer::SetCurrentNavSubpStreamUsrLocked(bool lock) {
                   currentNavSubpStreamUsrLocked ? "true" : "false");
 }
 
-auto cDvdPlayer::GetCurrentNavSubpStream() const -> int { return currentNavSubpStream; }
-
 auto cDvdPlayer::GetSubtitleStreamNumbers() const -> int { return navSubpStreamSeen.Count(); }
 
 void cDvdPlayer::SelectSubpStream() {
@@ -2611,12 +2609,11 @@ void cDvdPlayer::SetSubpStream(int id) {
                   currentNavSubpStream, index, currentNavSubpPhysical, currentNavSubpStreamUsrLocked);
 }
 
-void cDvdPlayer::NextSubpStream() {
-    if (navSubpStreamSeen.Count() == 0) {
-        return;
-    }
-
+auto cDvdPlayer::NextSubpStream() -> int {
     LOCK_THREAD;
+    if (navSubpStreamSeen.Count() == 0) {
+        return currentNavSubpStream;
+    }
 
     int index = SearchSubpStream(currentNavSubpStream);
 
@@ -2629,6 +2626,7 @@ void cDvdPlayer::NextSubpStream() {
     SelectSubpStream();
     UpdateTrackInfo();
     ReportSubtitleTrack();
+    return currentNavSubpStream;
 }
 
 void cDvdPlayer::clearSeenAudioTrack() {
