@@ -1,7 +1,31 @@
 VDR Plugin 'dvd' Revision History
 ---------------------------------
 
-2026-11-28 Version 1.0.0
+2026-11-29 Version 1.0.0
+    - base the Makefile on that of VDR 2.8.4's plugins: vdr.pc and libdvdnav through
+      pkg-config, -std=c++20 and DEV_WARNINGS also with CXXFLAGS from make's command
+      line, no bare -I with the vdr.pc of Debian and Ubuntu (thanks to Dirk Nehring)
+    - .gitignore lists only what the build writes (thanks to Dirk Nehring)
+    - leave a time or title search when VDR hides the control, a digit then crashed VDR
+      (thanks to Dirk Nehring)
+    - the time search jumps only to a time entered, FastRew and FastFwd skip like Left
+      and Right (thanks to Dirk Nehring)
+    - the title search asks for a title, in every language, and takes two digits at most
+      (thanks to Dirk Nehring)
+    - pause and play with a combined Play/Pause key (thanks to Dirk Nehring)
+    - the progress display always shows the replay mode (thanks to Dirk Nehring)
+    - give skins the title line through GetHeader() (thanks to Dirk Nehring)
+    - keep the tracks only while the player is attached (thanks to Dirk Nehring)
+    - wait as long as VDR's player for the player thread to end (thanks to Dirk Nehring)
+    - set the languages and the region again after a reset (thanks to Dirk Nehring)
+    - read the subtitle stream and the navigation mode thread-safely (thanks to Dirk Nehring)
+    - remove dead code, write the resume file once (thanks to Dirk Nehring)
+    - bring CONTRIBUTORS and the region code in the README up to date (thanks to Dirk Nehring)
+    - show "-" instead of English placeholders in the title line (thanks to Dirk Nehring)
+    - log with one prefix and in plain English (thanks to Dirk Nehring)
+    - point to the GPL's web page instead of the FSF's old addresses (thanks to Dirk Nehring)
+    - spell the comments in American English (thanks to Dirk Nehring)
+    - name the setup items in English, translate the read-ahead cache (thanks to Dirk Nehring)
     - compile the sources as C++20, `make lint` too (thanks to Dirk Nehring)
     - more checks of clang-tidy: array indexes, trailing commas, the length of names
       and the cognitive complexity of functions; .clang-tidy says why each of its
