@@ -43,7 +43,7 @@ VDR Plugin 'dvd' Revision History
       output device's job (thanks to Dirk Nehring)
     - default to /dev/cdrom and start without a drive (thanks to Dirk Nehring)
     - require VDR 2.6.6 and drop pre-2.6.6 compatibility code (i18n to ASCII) (thanks to Dirk Nehring)
-    - convert the message catalogues to UTF-8, unify the headers, fix the Russian translation
+    - convert the message catalogs to UTF-8, unify the headers, fix the Russian translation
       and add Spanish, Finnish, French, Italian and Dutch (thanks to Dirk Nehring)
     - describe audio tracks by codec, channel layout and type (thanks to Dirk Nehring)
     - describe subtitle tracks by type (forced, captions, commentary) (thanks to Dirk Nehring)

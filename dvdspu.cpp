@@ -46,10 +46,10 @@
  *              cleaner implementation of SPU are saving
  *              overlaying (proof of concept for now)
  *              ... and yes, it works now with oms
- *              added tranparency (provided by the SPU hdr)
+ *              added transparency (provided by the SPU hdr)
  *              changed structures for easy porting to MGAs DVD mode
  *
- * addapted for VDR by Andreas Schultz
+ * adapted for VDR by Andreas Schultz
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -67,7 +67,7 @@
  */
 
 /*
- * added some functions to extract some informations of the SPU command
+ * added some functions to extract some information from the SPU command
  * sequence (cSPUassembler::checkSPUHeader and related).
  * needed for 'forced subtitles only' mode
  *

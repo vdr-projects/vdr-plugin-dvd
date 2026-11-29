@@ -101,7 +101,7 @@ class cDvdPlayerControl : public cControl {
     void Forward();
     // Runs the current replay session forward at a higher speed.
     void Backward();
-    // Runs the current replay session backwards at a higher speed.
+    // Runs the current replay session backward at a higher speed.
     void SkipSeconds(int Seconds);
     // Skips the given number of seconds in the current replay session.
     // The sign of 'Seconds' determines the direction in which to skip.
