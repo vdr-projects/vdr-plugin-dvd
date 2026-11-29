@@ -23,11 +23,16 @@ libdvdcss (optional) https://www.videolan.org/developers/libdvdcss.html
 
 and a C++20 compiler.
 
-Tested with VDR 2.8.4, libdvdnav 7.0.0, libdvdread 7.0.1 and libdvdcss
+Tested with VDR 2.8.4, libdvdnav 7.0.0, libdvdread 7.1.1 and libdvdcss
 1.5.0. VDR versions before 2.6.6 are no longer supported.
 
-Build and install the plugin like any other VDR plugin. The Makefile links
-with -ldvdnav, so the development files of libdvdnav must be installed.
+Build and install the plugin like any other VDR plugin. The Makefile takes
+libdvdnav's flags from pkg-config, so the development files of libdvdnav
+(dvdnav.pc) must be installed.
+
+For development: `make DEV_WARNINGS=1` builds with more warnings, as
+errors, `make -j lint` checks the sources with clang-tidy (.clang-tidy) and
+`make indent` formats them with clang-format (.clang-format).
 
 libdvdcss is needed for CSS encrypted discs only. libdvdread, which
 libdvdnav uses, loads it at runtime; the plugin doesn't link with it.

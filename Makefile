@@ -17,10 +17,12 @@ VERSION = $(shell grep 'static const char \*VERSION *=' $(PLUGIN).cpp | awk '{ p
 ### The directory environment:
 
 # Use package data if installed...otherwise assume we're under the VDR source directory:
-PKGCFG = $(if $(VDRDIR),$(shell pkg-config --variable=$(1) $(VDRDIR)/vdr.pc),$(shell pkg-config --variable=$(1) vdr || pkg-config --variable=$(1) ../../../vdr.pc))
+PKG_CONFIG ?= pkg-config
+PKGCFG = $(if $(VDRDIR),$(shell $(PKG_CONFIG) --variable=$(1) $(VDRDIR)/vdr.pc),$(shell PKG_CONFIG_PATH="$$PKG_CONFIG_PATH:../../.." $(PKG_CONFIG) --variable=$(1) vdr))
 LIBDIR = $(call PKGCFG,libdir)
 LOCDIR = $(call PKGCFG,locdir)
 PLGCFG = $(call PKGCFG,plgcfg)
+INCDIR = $(call PKGCFG,incdir)
 #
 TMPDIR ?= /tmp
 
@@ -29,23 +31,24 @@ TMPDIR ?= /tmp
 export CFLAGS   = $(call PKGCFG,cflags)
 export CXXFLAGS = $(call PKGCFG,cxxflags)
 
-# The sources are C++20, which is not every compiler's default.
-CXXFLAGS += -std=c++20
+### The version number of VDR's plugin API:
 
-# Development warnings: off by default (safe for packaging); enable with
-# `make DEV_WARNINGS=1`.
-DEV_WARNINGS ?= 0
-ifeq ($(DEV_WARNINGS),1)
-override CXXFLAGS += -pedantic-errors -Wall -Wextra
-override CXXFLAGS += -Wformat=2 -Wconversion -Wsign-conversion -Wshadow -Werror -Wnull-dereference
-endif
+APIVERSION = $(call PKGCFG,apiversion)
 
 ### Allow user defined options to overwrite defaults:
 
 -include $(PLGCFG)
 
-### The version number of VDR's plugin API:
-APIVERSION = $(call PKGCFG,apiversion)
+# The sources are C++20, which is not every compiler's default. override:
+# also with CXXFLAGS from make's command line.
+override CXXFLAGS += -std=c++20
+
+# Development warnings, as errors: `make DEV_WARNINGS=1`.
+ifeq ($(DEV_WARNINGS),1)
+override CXXFLAGS += -pedantic-errors -Wall -Wextra
+override CXXFLAGS += -Wformat=2 -Wconversion -Wsign-conversion -Wshadow -Werror -Wnull-dereference
+endif
+
 ### The name of the distribution archive:
 
 ARCHIVE = $(PLUGIN)-$(VERSION)
@@ -57,23 +60,18 @@ SOFILE = libvdr-$(PLUGIN).so
 
 ### Includes and Defines (add further entries here):
 
-INCLUDES += -I$(call PKGCFG,incdir)
+# The headers of a VDR installed in its own prefix
+INCLUDES += $(if $(INCDIR),-I$(INCDIR))
+INCLUDES += $(shell $(PKG_CONFIG) --cflags dvdnav)
 
 DEFINES += -DPLUGIN_NAME_I18N='"$(PLUGIN)"'
-DEFINES += -D__STDC_LIMIT_MACROS
 
-LIBS = -ldvdnav
-
-ifdef DBG
-CXXFLAGS += -g -ggdb -O0
-LDFLAGS  += -g -ggdb -O0
-else
-LDFLAGS  += -Wl,--retain-symbols-file,retain-sym
-endif
-
+# The directory of the resume file, VDR's video directory by default.
 ifdef RESUMEDIR
-  DEFINES += -DRESUMEDIR=\"$(RESUMEDIR)\"
+DEFINES += -DRESUMEDIR=\"$(RESUMEDIR)\"
 endif
+
+LIBS += $(shell $(PKG_CONFIG) --libs dvdnav)
 
 ### The object files (add further files here):
 
@@ -96,7 +94,7 @@ all: $(SOFILE) i18n
 MAKEDEP = $(CXX) -MM -MG
 DEPFILE = .dependencies
 $(DEPFILE): Makefile
-	@$(MAKEDEP) $(DEFINES) $(INCLUDES) $(SOURCES) > $@
+	@$(MAKEDEP) $(CXXFLAGS) $(DEFINES) $(INCLUDES) $(SOURCES) > $@
 
 -include $(DEPFILE)
 
@@ -114,7 +112,7 @@ I18Npot   = $(PODIR)/$(PLUGIN).pot
 
 $(I18Npot): $(wildcard *.cpp)
 	@echo GT $@
-	$(Q)xgettext -C -cTRANSLATORS --no-wrap --no-location -k -ktr -ktrNOOP --package-name=vdr-$(PLUGIN) --package-version=$(VERSION) --msgid-bugs-address='<marco@lordzodiac.de>' -o $@ `ls $^`
+	$(Q)xgettext -C -cTRANSLATORS --no-wrap --no-location -k -ktr -ktrNOOP --package-name=vdr-$(PLUGIN) --package-version=$(VERSION) --msgid-bugs-address='<see README>' -o $@ `ls $^`
 
 %.po: $(I18Npot)
 	@echo PO $@
@@ -122,8 +120,7 @@ $(I18Npot): $(wildcard *.cpp)
 	@touch $@
 
 $(I18Nmsgs): $(DESTDIR)$(LOCDIR)/%/LC_MESSAGES/vdr-$(PLUGIN).mo: $(PODIR)/%.mo
-	@echo IN $@
-	$(Q)install -D -m644 $< $@
+	install -D -m644 $< $@
 
 .PHONY: i18n
 i18n: $(I18Nmo) $(I18Npot)
@@ -132,13 +129,12 @@ install-i18n: $(I18Nmsgs)
 
 ### Targets:
 
-$(SOFILE): $(OBJS) retain-sym
+$(SOFILE): $(OBJS)
 	@echo LD $@
 	$(Q)$(CXX) $(CXXFLAGS) $(LDFLAGS) -shared $(OBJS) $(LIBS) -o $@
 
 install-lib: $(SOFILE)
-	@echo IN $(DESTDIR)$(LIBDIR)/$^.$(APIVERSION)
-	$(Q)install -D $^ $(DESTDIR)$(LIBDIR)/$^.$(APIVERSION)
+	install -D $^ $(DESTDIR)$(LIBDIR)/$^.$(APIVERSION)
 
 install: install-lib install-i18n
 
@@ -150,48 +146,28 @@ dist: $(I18Npo) clean
 	@-rm -rf $(TMPDIR)/$(ARCHIVE)
 	@echo Distribution package created as $(PACKAGE).tgz
 
-### Formatting (the style is in .clang-format):
-
-.PHONY: indent
-indent:
-	@if command -v clang-format >/dev/null 2>&1; then \
-		clang-format -i $(SOURCES) $(HEADERS); \
-		echo "Code formatted with clang-format"; \
-	else \
-		echo "clang-format not found, skipping formatting"; \
-	fi
-
-### Static analysis (the checks are in .clang-tidy):
-
-# Without the GCC flags clang does not know.
-CLANG_CXXFLAGS = $(filter-out -Wno-complain-wrong-lang -specs=% -grecord-gcc-switches -fanalyzer,$(CXXFLAGS))
-
-# Override with `make lint NJOBS=N`.
-NJOBS ?= $(shell nproc 2>/dev/null || echo 1)
-
-# A stamp per source, so that only what changed is checked again.
-LINT_STAMPS = $(SOURCES:%.cpp=.lint/%.stamp)
-
-.PHONY: lint
-lint:
-	@if ! command -v clang-tidy >/dev/null 2>&1; then \
-		echo "clang-tidy not found"; \
-		exit 0; \
-	fi; \
-	echo "Running clang-tidy analysis (NJOBS=$(NJOBS))..."; \
-	$(MAKE) --no-print-directory -j$(NJOBS) $(LINT_STAMPS)
-
-# Any header, the checks or the flags changed: check again.
-.lint/%.stamp: %.cpp $(HEADERS) .clang-tidy Makefile
-	@mkdir -p $(dir $@)
-	@clang-tidy $< --quiet -- $(CLANG_CXXFLAGS) $(DEFINES) $(INCLUDES)
-	@touch $@
-
-retain-sym:
-	echo "VDRPluginCreator" > retain-sym
-
 clean:
 	@-rm -f $(PODIR)/*.mo $(PODIR)/*.pot
 	@-rm -f $(OBJS) $(DEPFILE) *.so *.tgz core* *~
 	@-rm -rf .lint
 
+### Formatting, the style is in .clang-format:
+
+.PHONY: indent
+indent:
+	clang-format -i $(SOURCES) $(HEADERS)
+
+### Static analysis, the checks are in .clang-tidy (`make -j lint`):
+
+# A stamp per source, so that only what changed is checked again.
+LINT_STAMPS = $(SOURCES:%.cpp=.lint/%.stamp)
+
+.PHONY: lint
+lint: $(LINT_STAMPS)
+
+# Without GCC's -specs, which clang doesn't use: with -Werror an error.
+.lint/%.stamp: %.cpp $(HEADERS) .clang-tidy Makefile
+	@echo LINT $<
+	$(Q)clang-tidy $< --quiet -- $(filter-out -specs=%,$(CXXFLAGS)) $(DEFINES) $(INCLUDES)
+	@mkdir -p $(dir $@)
+	@touch $@
