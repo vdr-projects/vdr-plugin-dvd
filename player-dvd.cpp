@@ -2021,9 +2021,11 @@ void cDvdPlayer::Activate(bool On) {
         Start();
     } else {
         // The thread leaves its loop and closes nav itself. Cancel() returns
-        // at once if it has ended on its own already.
+        // at once if it has ended on its own already. Wait as long as
+        // cDvbPlayer does: a canceled thread can still run after the player
+        // is deleted.
         running = false;
-        Cancel(3);
+        Cancel(9);
         active = false;
         cDevice::PrimaryDevice()->SetKeepTracks(false);
     }
