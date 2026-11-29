@@ -25,7 +25,7 @@
 
 class cDvdPlayer;
 
-enum class InputProcessType : uint8_t { None, TimeSearch, TrackSearch };
+enum class InputProcessType : uint8_t { None, TimeSearch, TitleSearch };
 
 class cDvdPlayerControl : public cControl {
     friend class cDvdPlayer;
@@ -41,19 +41,16 @@ class cDvdPlayerControl : public cControl {
     bool shown{false};
     std::atomic<bool> visible{false};            // the player thread asks OsdVisible() for each SPU
     std::atomic<const void *> osdTaker{nullptr}; // the player thread takes the OSD for the SPU
-    int inputIntVal{0};
     int lastCurrent{-1};
     int lastTotal{-1};
     int lastSpeed{-1};
     int timeSearchPos{0};
     int timeSearchTime{0};
+    int titleSearchNumber{0};
     cString shownTitle;    // in the replay display
     cString reportedTitle; // to cStatus while the display is closed
     InputProcessType inputActive{InputProcessType::None};
     time_t timeoutShow{0};
-    const char *inputIntMsg{nullptr};
-    void InputIntDisplay(const char *msg, int val);
-    void InputIntProcess(eKeys Key, const char *msg, int &val);
     [[nodiscard]] auto IsDvdNavigationForced() const -> bool { return forceDvdNavigation; }
     void OsdOpen();
     void OsdClose();
@@ -63,7 +60,9 @@ class cDvdPlayerControl : public cControl {
     void TimeSearchDisplay();
     void TimeSearchProcess(eKeys Key);
     void TimeSearch();
-    void TrackSearch();
+    void TitleSearchDisplay();
+    void TitleSearchProcess(eKeys Key);
+    void TitleSearch();
     void UpdateShow(bool force = false);
     // cControl owns the player, the control keeps its type.
     explicit cDvdPlayerControl(cDvdPlayer *Player);

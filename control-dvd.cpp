@@ -241,11 +241,11 @@ auto cDvdPlayerControl::ShowProgress(bool Initial) -> bool {
     return false;
 }
 
-void cDvdPlayerControl::InputIntDisplay(const char *msg, int val) {
-    displayReplay->SetJump(cString::sprintf("%s %d", msg, val));
+void cDvdPlayerControl::TitleSearchDisplay() {
+    displayReplay->SetJump(cString::sprintf("%s: %d", tr("DVD$Title"), titleSearchNumber));
 }
 
-void cDvdPlayerControl::InputIntProcess(eKeys Key, const char *msg, int &val) {
+void cDvdPlayerControl::TitleSearchProcess(eKeys Key) {
     switch (Key) {
         case k0:
         case k1:
@@ -257,19 +257,23 @@ void cDvdPlayerControl::InputIntProcess(eKeys Key, const char *msg, int &val) {
         case k7:
         case k8:
         case k9:
-            val = (val * 10) + Key - k0;
-            InputIntDisplay(msg, val);
+            if (titleSearchNumber < 10) { // a disc has up to 99 titles
+                titleSearchNumber = (titleSearchNumber * 10) + Key - k0;
+                TitleSearchDisplay();
+            }
             break;
         case kOk:
         case kLeft:
         case kRight:
         case kUp:
         case kDown:
-            player->GotoTitle(val);
+            player->GotoTitle(titleSearchNumber);
             inputActive = InputProcessType::None;
             break;
         default:
-            inputActive = InputProcessType::None;
+            if ((Key & k_Flags) == 0) { // a repeated or released key doesn't end the search
+                inputActive = InputProcessType::None;
+            }
             break;
     }
     if (inputActive == InputProcessType::None) {
@@ -282,9 +286,8 @@ void cDvdPlayerControl::InputIntProcess(eKeys Key, const char *msg, int &val) {
     }
 }
 
-void cDvdPlayerControl::TrackSearch() {
-    inputIntVal = 0;
-    inputIntMsg = "Track: ";
+void cDvdPlayerControl::TitleSearch() {
+    titleSearchNumber = 0;
     inputHide = false;
     Show();
     if (visible) {
@@ -293,8 +296,8 @@ void cDvdPlayerControl::TrackSearch() {
         return;
     }
     timeoutShow = 0;
-    InputIntDisplay(inputIntMsg, inputIntVal);
-    inputActive = InputProcessType::TrackSearch;
+    TitleSearchDisplay();
+    inputActive = InputProcessType::TitleSearch;
 }
 
 void cDvdPlayerControl::TimeSearchDisplay() {
@@ -490,8 +493,8 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
             case InputProcessType::TimeSearch:
                 TimeSearchProcess(Key);
                 break;
-            case InputProcessType::TrackSearch:
-                InputIntProcess(Key, inputIntMsg, inputIntVal);
+            case InputProcessType::TitleSearch:
+                TitleSearchProcess(Key);
                 break;
             default:
                 break;
@@ -596,7 +599,7 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
                 SkipSeconds(60);
                 break;
             case kBlue:
-                TrackSearch();
+                TitleSearch();
                 break;
             default: {
                 DoShowMode = false;
