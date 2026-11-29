@@ -1,23 +1,9 @@
-# directories
-/.lint/
-/.settings/
-
-# supplemental files
-.cproject
-.dependencies
-.project
-*~
-*.bak
-*.new
-*.old
-*.orig
-*.rej
-*.sav
-*.tmp
-
-# compilation results
-*.a
-*.mo
+# What the build, `make lint` and `make dist` write
 *.o
-*.pot
 *.so
+*.mo
+*.pot
+*.tgz
+.dependencies
+/.lint/
+*~
