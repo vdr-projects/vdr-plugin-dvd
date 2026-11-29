@@ -77,6 +77,8 @@ class cDvdPlayerControl : public cControl {
     void Hide() override;
     auto ProcessKey(eKeys Key) -> eOSState override;
     void Show() override;
+    // The title line, for skins that show it without the replay display.
+    auto GetHeader() -> cString override;
     static auto DVDActive() -> bool { return dvd_active; }
     auto DvdNavigation(eKeys Key) -> bool;
     auto OsdVisible(const void *me) -> bool;

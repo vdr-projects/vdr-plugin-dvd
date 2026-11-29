@@ -118,6 +118,8 @@ void cDvdPlayerControl::ShowTimed(int Seconds) {
 
 void cDvdPlayerControl::Show() { ShowTimed(); }
 
+auto cDvdPlayerControl::GetHeader() -> cString { return player->GetDisplayHeaderLine(); }
+
 void cDvdPlayerControl::Hide() {
     DEBUG_SHOW("DVD-Ctrl: Hide\n");
 
@@ -209,9 +211,7 @@ auto cDvdPlayerControl::ShowProgress(bool Initial) -> bool {
 
         if (Initial) {
             lastCurrent = lastTotal = -1;
-            shownTitle = nullptr;
-            displayReplay->SetTitle("unknown title");
-            cStatus::MsgReplaying(this, "unknown title", nullptr, true);
+            shownTitle = nullptr; // the title line follows
         }
 
         cString title = player->GetDisplayHeaderLine();
