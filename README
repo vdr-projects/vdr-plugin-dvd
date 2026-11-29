@@ -73,8 +73,8 @@ FastFwd, Right    fast forward, slow motion forward while paused
 FastRew, Left     fast rewind, slow motion backward while paused
                   (speeds as in VDR's own replay, see "Multi speed mode")
 Red               jump to a time: enter hours and minutes (hh:mm), then
-                  Ok to jump there (Down: and pause), or Left/Right to
-                  jump that far backward/forward
+                  Ok to jump there, or Left/Right to jump that far
+                  backward/forward
 Green             1 minute backward
 Yellow            1 minute forward
 Blue              go to a title: enter its number, then Ok

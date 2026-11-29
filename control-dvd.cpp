@@ -333,9 +333,11 @@ void cDvdPlayerControl::TimeSearchProcess(eKeys Key) {
                 TimeSearchDisplay();
             }
             break;
+        case kFastRew:
         case kLeft:
+        case kFastFwd:
         case kRight: {
-            const int dir = (Key == kRight ? 1 : -1);
+            const int dir = (Key == kRight || Key == kFastFwd ? 1 : -1);
             if (dir > 0) {
                 Seconds = min(Total - Current - STAY_SECONDS_OFF_END, Seconds);
             }
@@ -348,12 +350,16 @@ void cDvdPlayerControl::TimeSearchProcess(eKeys Key) {
         case kPause:
         case kDown:
         case kOk:
-            Seconds = min(Total - STAY_SECONDS_OFF_END, Seconds);
-            Goto(Seconds);
+            if (timeSearchPos > 0) {
+                Seconds = min(Total - STAY_SECONDS_OFF_END, Seconds);
+                Goto(Seconds);
+            }
             inputActive = InputProcessType::None;
             break;
         default:
-            inputActive = InputProcessType::None;
+            if ((Key & k_Flags) == 0) { // a repeated or released key doesn't end the search
+                inputActive = InputProcessType::None;
+            }
             break;
     }
     if (inputActive == InputProcessType::None) {
