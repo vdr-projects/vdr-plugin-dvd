@@ -32,7 +32,6 @@ class cDvdPlayerControl : public cControl {
 
   private:
     static bool dvd_active;
-    bool displayFrames{false};
     std::atomic<bool> forceDvdNavigation{false}; // the player thread asks IsDvdNavigationForced()
     bool inputHide{true};
     bool lastForward{false};
@@ -54,7 +53,6 @@ class cDvdPlayerControl : public cControl {
     [[nodiscard]] auto IsDvdNavigationForced() const -> bool { return forceDvdNavigation; }
     void OsdOpen();
     void OsdClose();
-    void ShowTimed(int Seconds = 0);
     void ShowMode();
     auto ShowProgress(bool Initial) -> bool;
     void TimeSearchDisplay();

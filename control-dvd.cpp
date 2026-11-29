@@ -106,17 +106,15 @@ void cDvdPlayerControl::OsdOpen() {
     }
 }
 
-void cDvdPlayerControl::ShowTimed(int Seconds) {
+void cDvdPlayerControl::Show() {
     if (modeOnly) {
         Hide();
     }
     if (!visible) {
         shown = ShowProgress(true);
-        timeoutShow = (shown && Seconds > 0) ? time(nullptr) + Seconds : 0;
+        timeoutShow = 0;
     }
 }
-
-void cDvdPlayerControl::Show() { ShowTimed(); }
 
 auto cDvdPlayerControl::GetHeader() -> cString { return player->GetDisplayHeaderLine(); }
 
@@ -227,7 +225,7 @@ auto cDvdPlayerControl::ShowProgress(bool Initial) -> bool {
         if (Current != lastCurrent || Total != lastTotal) {
             displayReplay->SetProgress(Current, Total);
             displayReplay->SetTotal(IndexToHMSF(Total));
-            displayReplay->SetCurrent(IndexToHMSF(Current, displayFrames));
+            displayReplay->SetCurrent(IndexToHMSF(Current));
             lastCurrent = Current;
             if (!Initial) {
                 displayReplay->Flush();
@@ -460,16 +458,7 @@ void cDvdPlayerControl::UpdateShow(bool force) {
 auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
     DEBUG_KEY("DVD-Ctrl: ProcessKey BEGIN\n");
 
-    eOSState state = cOsdObject::ProcessKey(Key);
-
-    if (state != osUnknown) {
-        Hide();
-        DEBUG_KEY("cDvdPlayerControl::ProcessKey key: %d 0x%X, state=%d 0x%X FIN!\n", Key, Key, state, state);
-        DEBUG_KEY("DVD-Ctrl: ProcessKey END\n");
-        return state;
-    }
-
-    DEBUG_KEY("cDvdPlayerControl::ProcessKey key: %d 0x%X, state=unknown\n", Key, Key);
+    DEBUG_KEY("cDvdPlayerControl::ProcessKey key: %d 0x%X\n", Key, Key);
 
     if (player->DVDRemoveable()) {
         DEBUG_KEY("cDvdPlayerControl::ProcessKey DVDRemoveable -> Stop\n");
@@ -499,8 +488,6 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
 
     UpdateShow();
 
-    const bool DisplayedFrames = displayFrames;
-    displayFrames = false;
     if (inputActive != InputProcessType::None && Key != kNone) {
         switch (inputActive) {
             case InputProcessType::TimeSearch:
@@ -517,7 +504,7 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
     }
     bool DoShowMode = true;
 
-    state = osContinue;
+    eOSState state = osContinue;
 
     if (player->IsInMenuDomain() || forceDvdNavigation) {
 
@@ -549,7 +536,6 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
             case k8:
             case k9:
                 DoShowMode = false;
-                displayFrames = DisplayedFrames;
                 if (DvdNavigation(Key)) {
                     break;
                 }
@@ -616,7 +602,6 @@ auto cDvdPlayerControl::ProcessKey(eKeys Key) -> eOSState {
                 break;
             default: {
                 DoShowMode = false;
-                displayFrames = DisplayedFrames;
                 switch (static_cast<int>(Key)) {
                     // Menu control:
                     case kOk:

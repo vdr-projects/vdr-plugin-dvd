@@ -42,8 +42,6 @@
 #include <vdr/thread.h>
 #include <vdr/tools.h>
 
-class cDvdPlayer;
-
 class IntegerListObject : public cListObject {
   private:
     int value;

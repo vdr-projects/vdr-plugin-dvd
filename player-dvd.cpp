@@ -251,7 +251,11 @@ auto cDVDPlayerResume::SaveResume() -> bool {
                     break;
                 }
             }
-            return file.Close();
+            if (file.Close()) {
+                modified = false;
+                return true;
+            }
+            return false;
         }
         DEBUGDVD("resume: failed to save resume file\n");
         return false;
@@ -2191,7 +2195,7 @@ void cDvdPlayer::Backward() {
     }
 }
 
-inline auto cDvdPlayer::GetPGCLengthInTicks() const -> int64_t { return lastCellEventInfo.pgc_length; }
+auto cDvdPlayer::GetPGCLengthInTicks() const -> int64_t { return lastCellEventInfo.pgc_length; }
 
 void cDvdPlayer::BlocksToPGCTicks(uint32_t BlockNum, int64_t &Ticks, int64_t &TotalTicks) const {
     TotalTicks = GetPGCLengthInTicks();
