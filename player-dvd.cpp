@@ -2462,15 +2462,17 @@ auto cDvdPlayer::GotoPart(int Part) -> int {
         return -1;
     }
 
+    // No wrap-around at the ends of a title, as on DVD players: the chapter
+    // before the first is the first one's start, and none follows the last.
+    // Wrapped to the last chapter, whose end usually leads to the disc's
+    // menu, Prev at the start of a film left it for the menu.
+    if (Part > chapterNumbers) {
+        return chapterNumber;
+    }
+    Part = std::max(Part, 1);
+
     DEBUG_NAV("DVD NAV SPU clear & empty %s:%d\n", __FILE__, __LINE__);
     Empty();
-
-    if (Part > chapterNumbers) {
-        Part = 1;
-    }
-    if (Part <= 0) {
-        Part = chapterNumbers;
-    }
 
     PartPlay(titleNumber, Part);
     Play();
