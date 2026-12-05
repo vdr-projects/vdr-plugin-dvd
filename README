@@ -86,8 +86,8 @@ Audio             VDR's audio track menu
 Subtitles         VDR's subtitle menu
 2                 next subtitle stream, after the last one subtitles off
 3                 next camera angle
-4, Prev           previous chapter
-6, Next           next chapter
+4, Prev           previous chapter, in the first one its start
+6, Next           next chapter, none after the last
 7, ChanDn         previous title
 9, ChanUp         next title
 5                 DVD navigation mode (see below); with the progress
