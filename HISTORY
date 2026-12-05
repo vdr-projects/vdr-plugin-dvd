@@ -1,7 +1,10 @@
 VDR Plugin 'dvd' Revision History
 ---------------------------------
 
-2026-11-29 Version 1.0.0
+2026-12-05 Version 1.0.0
+    - previous chapter in the first chapter goes to its start, next chapter in the last
+      one does nothing: wrapped around, Prev at the start of a film left it for the
+      disc's menu (thanks to Dirk Nehring)
     - base the Makefile on that of VDR 2.8.4's plugins: vdr.pc and libdvdnav through
       pkg-config, -std=c++20 and DEV_WARNINGS also with CXXFLAGS from make's command
       line, no bare -I with the vdr.pc of Debian and Ubuntu (thanks to Dirk Nehring)
