@@ -1,6 +1,10 @@
 VDR Plugin 'dvd' Revision History
 ---------------------------------
 
+xxxx-xx-xx Version 1.0.1
+    - trick modes play on at normal speed at the ends of a title (thanks to Dirk Nehring)
+    - close the progress display when the disc goes to a menu (thanks to Dirk Nehring)
+
 2026-12-05 Version 1.0.0
     - previous chapter in the first chapter goes to its start, next chapter in the last
       one does nothing: wrapped around, Prev at the start of a film left it for the
