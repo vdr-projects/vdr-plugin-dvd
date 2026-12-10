@@ -72,7 +72,9 @@ Pause, Down       pause
 Play/Pause        play if paused or in fast forward/rewind, else pause
 FastFwd, Right    fast forward, slow motion forward while paused
 FastRew, Left     fast rewind, slow motion backward while paused
-                  (speeds as in VDR's own replay, see "Multi speed mode")
+                  (speeds as in VDR's own replay, see "Multi speed mode");
+                  at the end of the title, or rewinding at its start,
+                  normal play takes over
 Red               jump to a time: enter hours and minutes (hh:mm), then
                   Ok to jump there, or Left/Right to jump that far
                   backward/forward

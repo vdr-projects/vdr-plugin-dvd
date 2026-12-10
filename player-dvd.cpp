@@ -951,6 +951,21 @@ void cDvdPlayer::Action() {
             continue;
         }
 
+        // Fast forward or slow motion at the last block of the program chain:
+        // play on at normal speed, the title ends as in normal play and the
+        // disc goes on as it says, as VDR's player ends a recording there.
+        // A jump 10 s back kept fast forward in the last 10 s until a key came.
+        if (playDir == ePlayDir::Forward && (playMode == ePlayMode::Fast || playMode == ePlayMode::Slow)) {
+            uint32_t pos = 0;
+            uint32_t len = 0;
+            dvdnav_set_PGC_positioning_flag(nav, 1);
+            if (dvdnav_get_position(nav, &pos, &len) == DVDNAV_STATUS_OK && len > 0 && pos + 1 >= len) {
+                DEBUG_CONTROL("dvd fwd at the end: %ldb of %ldb, play\n", static_cast<long>(pos),
+                              static_cast<long>(len));
+                Play();
+            }
+        }
+
         // Fast forward beyond the device's speeds: skip ahead.
         if (playDir == ePlayDir::Forward && playMode == ePlayMode::Fast && skipPlayVideo && cntVidBlocksPlayed > 0 &&
             fastWindFactor > 1) {
@@ -1029,7 +1044,8 @@ void cDvdPlayer::Action() {
 
             // unless that is before the beginning
             dvdnav_set_PGC_positioning_flag(nav, 1);
-            if (dvdnav_get_position(nav, &pos, &len) == DVDNAV_STATUS_OK && pos > posdiff) {
+            const bool posOk = dvdnav_get_position(nav, &pos, &len) == DVDNAV_STATUS_OK;
+            if (posOk && pos > posdiff) {
                 const uint32_t forcedBlockPosition = pos - posdiff;
                 DEBUG_CONTROL("dvd bwd set block: ts=%d, factor=%d, %ld-%ld=%ld, slo=%d\n", trickSpeed, fastWindFactor,
                               static_cast<long>(pos), static_cast<long>(posdiff),
@@ -1037,33 +1053,18 @@ void cDvdPlayer::Action() {
                 if (dvdnav_sector_search(nav, forcedBlockPosition, SEEK_SET) != DVDNAV_STATUS_OK) {
                     esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
                 }
-            } else {
-                DEBUG_CONTROL("dvd %d %4.4u bwd get block: %4.4ldb d%4.4ldb, slo=%d\n", playDir == ePlayDir::Backward,
-                              cntVidBlocksPlayed, static_cast<long>(pos), static_cast<long>(posdiff), slomoloop);
-            }
-            cntVidBlocksPlayed = 0;
-        } else if (playMode == ePlayMode::Fast || playMode == ePlayMode::Slow) {
-            uint32_t pos = 0;
-            uint32_t len = 0;
-            int64_t pgcPosTicks = 0;
-
-            dvdnav_set_PGC_positioning_flag(nav, 1);
-            const bool posOk = dvdnav_get_position(nav, &pos, &len) == DVDNAV_STATUS_OK;
-
-            pgcPosTicks = static_cast<int64_t>(pos) * pgcTicksPerBlock;
-
-            DEBUG_CONTROL("dvd %d %4.4u any get block: %4.4ldb %10.10ldt %lds, sec=%d\n", playDir == ePlayDir::Backward,
-                          cntVidBlocksPlayed, static_cast<long>(pos), static_cast<long>(pgcPosTicks),
-                          (pgcPosTicks / 90000L), static_cast<int>(pgcPosTicks / 90000L));
-
-            // At the last block go back 10 s instead of running past the end.
-            if (posOk && playDir == ePlayDir::Forward && pos + 1 == len && pgcPosTicks > 90000L * 10L &&
-                pgcTicksPerBlock > 0) {
-                pgcPosTicks -= 90000L * 10L;
-                if (dvdnav_sector_search(nav, pgcPosTicks / pgcTicksPerBlock, SEEK_SET) != DVDNAV_STATUS_OK) {
+            } else if (posOk) {
+                // At the start of the program chain: play from there, as VDR's
+                // player does at the start of a recording. The player stood on
+                // the first picture until a key came.
+                DEBUG_CONTROL("dvd bwd at the start: %ldb, d%ldb, play\n", static_cast<long>(pos),
+                              static_cast<long>(posdiff));
+                if (dvdnav_sector_search(nav, 0, SEEK_SET) != DVDNAV_STATUS_OK) {
                     esyslog("ERROR: dvd-plugin: dvdnav_sector_search: %s", dvdnav_err_to_string(nav));
                 }
+                Play();
             }
+            cntVidBlocksPlayed = 0;
         }
 
         uint8_t *cache_ptr = event_buf.data();
