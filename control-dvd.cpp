@@ -433,6 +433,14 @@ auto cDvdPlayerControl::DvdNavigation(eKeys Key) -> bool {
 
 void cDvdPlayerControl::UpdateShow(bool force) {
     DEBUG_SHOW("DVD-Ctrl: updateShow: force=%d, visible=%d, modeOnly=%d\n", force, visible.load(), modeOnly);
+    // The disc went to a menu on its own, as a rule at the end of a title:
+    // close the display as VDR does at the end of a replay, the menu's
+    // buttons need the OSD. A search keeps it.
+    if (visible && inputActive == InputProcessType::None && player->IsInMenuDomain()) {
+        HideOwnOsd();
+        player->DrawSPU();
+        return;
+    }
     if (visible || force) {
         if (timeoutShow && time(nullptr) > timeoutShow) {
             Hide();

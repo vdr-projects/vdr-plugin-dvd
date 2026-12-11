@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 // libdvdnav
 #include <dvdnav/dvd_types.h>
@@ -70,6 +71,11 @@ class cDvdPlayer : public cPlayer, cThread {
 
     cSPUassembler SPUassembler;
     cSpuDecoder *SPUdecoder{nullptr};
+    // A menu's subpicture that came while another OSD was open: DrawSPU()
+    // gives it to the SPU decoder once the player has the OSD.
+    std::vector<uint8_t> pendingMenuSpu;
+    uint32_t pendingMenuSpuPts{0};
+    bool pendingMenuSpuShow{false};
 
     std::unique_ptr<cIframeAssembler> iframeAssembler;
     int IframeCnt{0};

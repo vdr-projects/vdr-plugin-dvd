@@ -471,6 +471,20 @@ auto cDvdPlayer::WaitDeviceDrained() -> bool {
 void cDvdPlayer::DrawSPU() {
     LOCK_THREAD;
     if (SPUdecoder && !SPUdecoder->IsVisible() && TakeOsd()) {
+        // A menu's subpicture and highlight that came while another OSD was
+        // open, such as the progress display at the end of a title.
+        if (IsInMenuDomain()) {
+            if (!pendingMenuSpu.empty()) {
+                auto *buffer = new uint8_t[pendingMenuSpu.size()];
+                std::ranges::copy(pendingMenuSpu, buffer);
+                SPUdecoder->processSPU(pendingMenuSpuPts, buffer, pendingMenuSpuShow);
+                SPUdecoder->setTime(pendingMenuSpuPts);
+                pendingMenuSpu.clear();
+            }
+            if (nav && current_pci) {
+                UpdateButtonHighlight(nullptr);
+            }
+        }
         SPUdecoder->Draw();
     }
 }
@@ -483,6 +497,7 @@ void cDvdPlayer::HideSPU() {
 }
 
 void cDvdPlayer::EmptySPU() {
+    pendingMenuSpu.clear();
     if (SPUdecoder) {
         ClearButtonHighlight();
         SPUdecoder->Empty();
@@ -1610,11 +1625,19 @@ void cDvdPlayer::playSPU(int spuId) {
     }
     const int spuSize = SPUassembler.getSize();
     const auto bufferSize = static_cast<size_t>(spuSize);
-    auto *buffer = new uint8_t[bufferSize];
-    SPUassembler.Get(buffer, spuSize);
     // Without allowedShow, the SPU decoder shows the forced subpictures only,
     // such as a menu's buttons.
     const bool allowedShow = IsDvdNavigationForced() || SubtitlesShown(spuId);
+    if (OsdInUse()) { // a menu's, see the caller: kept for DrawSPU()
+        pendingMenuSpu.resize(bufferSize);
+        SPUassembler.Get(pendingMenuSpu.data(), spuSize);
+        pendingMenuSpuPts = static_cast<uint32_t>(SPUassembler.getPts());
+        pendingMenuSpuShow = allowedShow;
+        return;
+    }
+    pendingMenuSpu.clear();
+    auto *buffer = new uint8_t[bufferSize];
+    SPUassembler.Get(buffer, spuSize);
 
     DEBUG_SUBP_ID("playSPU: SPU proc, spu_size:%d, menuDomain=%d, pts: %12llu\n", spuSize, IsInMenuDomain(),
                   static_cast<unsigned long long>(SPUassembler.getPts()));
@@ -1985,8 +2008,10 @@ auto cDvdPlayer::playPacket(unsigned char *&cache_buf, bool trickMode, bool noAu
 
                 // The physical stream selects the packets, the logical one
                 // tells playSPU() with bit 7 whether only forced subtitles show.
-                // Not while another OSD is open.
-                if (OsdInUse() || currentNavSubpPhysical == -1 || subtitleIndex != currentNavSubpPhysical) {
+                // Not while another OSD is open, but for a menu's buttons: a
+                // still menu sends them once, playSPU() keeps them.
+                if ((OsdInUse() && !IsInMenuDomain()) || currentNavSubpPhysical == -1 ||
+                    subtitleIndex != currentNavSubpPhysical) {
                     SPUassembler.Skip(subtitleIndex);
                     break;
                 }
