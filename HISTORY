@@ -1,7 +1,7 @@
 VDR Plugin 'dvd' Revision History
 ---------------------------------
 
-2026-12-11: Version 1.0.1 RC1
+2026-12-20: Version 1.0.1
     - trick modes play on at normal speed at the ends of a title (thanks to Dirk Nehring)
     - close the progress display when the disc goes to a menu (thanks to Dirk Nehring)
 
