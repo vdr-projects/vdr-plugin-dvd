@@ -4,93 +4,93 @@ Major
 ======
 
 Andreas Schultz
-	- original author
+    - original author
 
 Marco Schlüssler
-	- CVS team
+    - CVS team
 
 Miko Wohlgemuth
-	- CVS team
+    - CVS team
 
 Sven Göthel
-	- CVS team
-	- successor developer
+    - CVS team
+    - successor developer
 
 Stefan Hofmann
-	- the Makefile for VDR's new build environment
-	- maintaining the plugin at vdr-projects
+    - the Makefile for VDR's new build environment
+    - maintaining the plugin at vdr-projects
 
 Dirk Nehring
-	- modernization for 1.0.0: VDR 2.6.6 and newer, libdvdnav, fixes,
+    - modernization for 1.0.0: VDR 2.6.6 and newer, libdvdnav, fixes,
 	  translations
 
 Minor
 ======
 
 Martin Hammerschmid
-	- lcdproc hint
+    - lcdproc hint
 
 Sascha Volkenandt
-	- for the HideMainMenu patch
+    - for the HideMainMenu patch
 
 André Weidemann
-	- for the vaspect patch
+    - for the vaspect patch
 
 Angelo Lambiasi
-	- buffer overflow in A52Decoder
+    - buffer overflow in A52Decoder
 
 Rolf Ahrenberg
-	- for the Finnish translation
+    - for the Finnish translation
 
 Stefan Lucke
-	- for a segfault fix
+    - for a segfault fix
 
 Vyacheslav Dikonov
-	- for the Russian translation
+    - for the Russian translation
 
 Jaroslaw Swierczynski
-	- for the Polish translation (until 0.3.9)
+    - for the Polish translation (until 0.3.9)
 
 Mogens Elneff
-	- for the Danish translation (until 0.3.9)
+    - for the Danish translation (until 0.3.9)
 
 Jesus Bravo Alvarez
-	- for updating the Spanish OSD texts
+    - for updating the Spanish OSD texts
 
 Maarten Wisse
-	- for updating the Dutch OSD texts
+    - for updating the Dutch OSD texts
 
 Arthur Konovalov
-	- for the Estonian translation (until 0.3.9)
+    - for the Estonian translation (until 0.3.9)
 
 Vladimír Bárta
-	- for the Czech translation (until 0.3.9)
+    - for the Czech translation (until 0.3.9)
 
 Dimitrios Dimitrakos
-	- for the Greek translation (until 0.3.9)
+    - for the Greek translation (until 0.3.9)
 
 Matjaz Thaler
-	- for the Slovenian translation (until 0.3.9)
+    - for the Slovenian translation (until 0.3.9)
 
 Oktay Yolgeçen
-	- for the Turkish translation (until 0.3.9)
+    - for the Turkish translation (until 0.3.9)
 
 Ioannis Petroglou
-	- for fixes of possible segfaults
+    - for fixes of possible segfaults
 
 Joachim Wilke
-	- for the lcdproc workaround
+    - for the lcdproc workaround
 
 Ville Skyttä
-	- for the Finnish translation and an i18n fix
+    - for the Finnish translation and an i18n fix
 
 Andreas Regel
-	- for setting the size of the subpicture decoder
+    - for setting the size of the subpicture decoder
 
 Zabrimus
-	- for fixing compiler warnings
+    - for fixing compiler warnings
 
 TomJoad
-	- for fixing the refactoring for API 14
+    - for fixing the refactoring for API 14
 
-... and all the many testers and test case contributors.
+... and all the many testers and test case contributors
