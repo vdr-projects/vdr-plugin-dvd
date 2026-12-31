@@ -166,8 +166,10 @@ class cDvdPlayer : public cPlayer, cThread {
     cStringList navLogged; // the notes NavLog() logged
     auto NavLogFirst(const char *Msg) -> bool;
 #endif
-    std::atomic<ePlayMode> playMode{ePlayMode::Play}; // the thread's loop checks it without the lock
-    ePlayDir playDir{ePlayDir::Forward};
+    // Both are set by either thread under the lock, but the thread's loop and
+    // GetReplayMode() read them without it.
+    std::atomic<ePlayMode> playMode{ePlayMode::Play};
+    std::atomic<ePlayDir> playDir{ePlayDir::Forward};
     int trickSpeed;
 
     // In the title line for what isn't known (yet) or isn't there, in every language.
